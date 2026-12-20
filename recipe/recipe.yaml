@@ -21,7 +21,7 @@ build:
         - make install
       else:
         - copy %RECIPE_DIR%\CMakeLists.txt CMakeLists.txt
-        - cmake -GNinja %CMAKE_ARGS% -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% -B build -S .
+        - cmake -GNinja %CMAKE_ARGS% -DCMAKE_C_COMPILER=clang-cl -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% -B build -S .
         - cmake --build build
         - cmake --install build
 
@@ -34,6 +34,8 @@ requirements:
         - make
         - gnuconfig
       else:
+        # upstream's spiro_intf.h only builds cleanly as a DLL with clang
+        - clang
         - cmake
         - ninja
 
