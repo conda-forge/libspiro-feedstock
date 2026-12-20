@@ -1,0 +1,46 @@
+context:
+  version: "20261208"
+
+package:
+  name: libspiro
+  version: ${{ version }}
+
+source:
+  url: https://github.com/fontforge/libspiro/releases/download/${{ version }}/libspiro-dist-${{ version }}.tar.gz
+  sha256: 26173531494e2da8661f59fde227449bbe447c1b5f88f78b416643be185d100b
+
+build:
+  number: 0
+  skip:
+    - not linux
+  script:
+    - ./configure --prefix=$PREFIX --disable-static
+    - make -j${CPU_COUNT}
+    - make install
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - make
+    - pkgconf
+
+tests:
+  - package_contents:
+      lib:
+        - spiro
+      include:
+        - spiroentrypoints.h
+      files:
+        - lib/pkgconfig/libspiro.pc
+
+about:
+  homepage: https://github.com/fontforge/libspiro
+  license: GPL-3.0-or-later
+  license_file: COPYING
+  summary: Spiro is the creation of Raph Levien. It simplifies the drawing of beautiful curves.
+
+extra:
+  recipe-maintainers:
+    - izahn
+    - wolfv
