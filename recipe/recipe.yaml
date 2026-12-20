@@ -11,28 +11,42 @@ source:
 
 build:
   number: 0
-  skip:
-    - not linux
   script:
-    - ./configure --prefix=$PREFIX --disable-static
-    - make -j${CPU_COUNT}
-    - make install
+    - if: unix
+      then:
+        - ./configure --prefix=$PREFIX --disable-static
+        - make -j${CPU_COUNT}
+        - make check -j${CPU_COUNT}
+        - make install
+      else:
+        - copy %RECIPE_DIR%\CMakeLists.txt CMakeLists.txt
+        - cmake -GNinja %CMAKE_ARGS% -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% -B build -S .
+        - cmake --build build
+        - cmake --install build
 
 requirements:
   build:
     - ${{ compiler('c') }}
     - ${{ stdlib('c') }}
-    - make
-    - pkgconf
+    - if: unix
+      then:
+        - make
+      else:
+        - cmake
+        - ninja
 
 tests:
   - package_contents:
       lib:
         - spiro
       include:
+        - bezctx.h
+        - spiro.h
         - spiroentrypoints.h
       files:
-        - lib/pkgconfig/libspiro.pc
+        - if: unix
+          then: lib/pkgconfig/libspiro.pc
+          else: Library/lib/pkgconfig/libspiro.pc
 
 about:
   homepage: https://github.com/fontforge/libspiro
