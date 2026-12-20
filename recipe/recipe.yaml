@@ -10,7 +10,7 @@ source:
   sha256: 26173531494e2da8661f59fde227449bbe447c1b5f88f78b416643be185d100b
 
 build:
-  number: 0
+  number: 1
   script:
     - if: unix
       then:
@@ -38,6 +38,10 @@ requirements:
         - clang
         - cmake
         - ninja
+  run_exports:
+    # Date-based versions; the ABI (soname libspiro.so.1) has been stable across
+    # releases, so pin only a lower bound. Revisit if the soname changes.
+    - ${{ pin_subpackage('libspiro', upper_bound=None) }}
 
 tests:
   - package_contents:
