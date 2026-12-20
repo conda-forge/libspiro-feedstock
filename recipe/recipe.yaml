@@ -1,0 +1,64 @@
+context:
+  version: "20261208"
+
+package:
+  name: libspiro
+  version: ${{ version }}
+
+source:
+  url: https://github.com/fontforge/libspiro/releases/download/${{ version }}/libspiro-dist-${{ version }}.tar.gz
+  sha256: 26173531494e2da8661f59fde227449bbe447c1b5f88f78b416643be185d100b
+
+build:
+  number: 0
+  script:
+    - if: unix
+      then:
+        - cp $BUILD_PREFIX/share/gnuconfig/config.* .
+        - ./configure --prefix=$PREFIX --disable-static
+        - make -j${CPU_COUNT}
+        - make check -j${CPU_COUNT}
+        - make install
+      else:
+        - copy %RECIPE_DIR%\CMakeLists.txt CMakeLists.txt
+        - cmake -GNinja %CMAKE_ARGS% -DCMAKE_C_COMPILER=clang-cl -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% -B build -S .
+        - cmake --build build
+        - cmake --install build
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - if: unix
+      then:
+        - make
+        - gnuconfig
+      else:
+        # upstream's spiro_intf.h only builds cleanly as a DLL with clang
+        - clang
+        - cmake
+        - ninja
+
+tests:
+  - package_contents:
+      lib:
+        - spiro
+      include:
+        - bezctx.h
+        - spiro.h
+        - spiroentrypoints.h
+      files:
+        - if: unix
+          then: lib/pkgconfig/libspiro.pc
+          else: Library/lib/pkgconfig/libspiro.pc
+
+about:
+  homepage: https://github.com/fontforge/libspiro
+  license: GPL-3.0-or-later
+  license_file: COPYING
+  summary: Spiro is the creation of Raph Levien. It simplifies the drawing of beautiful curves.
+
+extra:
+  recipe-maintainers:
+    - izahn
+    - wolfv
