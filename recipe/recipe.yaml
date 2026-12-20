@@ -38,6 +38,10 @@ requirements:
         - clang
         - cmake
         - ninja
+  run_exports:
+    # Date-based versions; the ABI (soname libspiro.so.1) has been stable across
+    # releases, so pin only a lower bound. Revisit if the soname changes.
+    - ${{ pin_subpackage('libspiro', upper_bound=None) }}
 
 tests:
   - package_contents:
